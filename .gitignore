@@ -1,0 +1,6 @@
+.idea
+.vscode
+node_modules/
+*.log
+sandbox.config.yaml
+tasks/*/results/

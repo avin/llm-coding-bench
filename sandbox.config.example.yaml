@@ -1,0 +1,15 @@
+openrouter:
+  apiKey: sk-or-your-openrouter-api-key
+  baseUrl: https://openrouter.ai/api/v1
+  appName: LLM Coding Bench
+  siteUrl: http://localhost
+
+defaults:
+  temperature: 0
+  maxTokens: 4096
+  requestTimeoutMs: 120000
+  browserTimeoutMs: 15000
+  resultDirName: results
+  canvas:
+    width: 800
+    height: 600

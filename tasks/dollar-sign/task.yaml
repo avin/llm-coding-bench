@@ -1,0 +1,24 @@
+name: dollar-sign
+description: Draw a dollar sign using Bezier curves and lines.
+
+prompt: |
+  Ты программист ассистент. Твоя задача написать код целиком по заданной заготовке.
+  В итоге ты должен представить полный текст файла кода.
+
+  Вот заготовка кода:
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 800;
+  canvas.height = 600;
+  canvas.style.border = '1px solid black';
+  document.body.appendChild(canvas);
+
+  Ты должен нарисовать знак доллара кривыми Безье и линиями.
+
+models:
+  - openai/gpt-4.1-mini
+  - anthropic/claude-3.5-sonnet
+
+canvas:
+  width: 800
+  height: 600
