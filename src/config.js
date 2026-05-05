@@ -12,6 +12,7 @@ const DEFAULT_CONFIG = {
   defaults: {
     temperature: 0,
     maxTokens: 4096,
+    maxParallelModels: 3,
     requestTimeoutMs: 120000,
     browserTimeoutMs: 15000,
     resultDirName: 'results',
@@ -66,6 +67,7 @@ export function mergeRunOptions(globalConfig, taskConfig) {
   return {
     temperature: defaults.temperature,
     maxTokens: defaults.maxTokens,
+    maxParallelModels: normalizePositiveInteger(defaults.maxParallelModels, 3),
     requestTimeoutMs: defaults.requestTimeoutMs,
     browserTimeoutMs: defaults.browserTimeoutMs,
     resultDirName: taskConfig.resultDirName ?? defaults.resultDirName,
@@ -84,6 +86,11 @@ function normalizeModel(model) {
   return {
     id: model.trim()
   };
+}
+
+function normalizePositiveInteger(value, fallback) {
+  const number = Number(value);
+  return Number.isInteger(number) && number > 0 ? number : fallback;
 }
 
 function mergeConfig(base, override) {

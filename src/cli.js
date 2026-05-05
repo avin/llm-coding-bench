@@ -2,6 +2,7 @@
 import { access } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runWithConcurrency } from './concurrency.js';
 import { extractRunnableCode } from './code-extract.js';
 import { loadGlobalConfig, loadTaskConfig, mergeRunOptions, resolveConfigPath } from './config.js';
 import { ensureDir, listDirectories, readText, sanitizeName, writeText } from './fs-utils.js';
@@ -61,22 +62,24 @@ async function runTask(args) {
 
   console.log(`Result directory: ${resultDir}`);
   console.log(`Report: ${path.join(resultDir, 'report.md')}`);
+  console.log(`HTML report: ${path.join(resultDir, 'report.html')}`);
 }
 
 async function generateResponses({ taskConfig, globalConfig, runOptions, resultDir }) {
   const client = new OpenRouterClient(globalConfig.openrouter);
   const usedNames = new Set();
-  const items = [];
 
-  for (const model of taskConfig.models) {
-    const fileBase = uniqueFileBase(model.id, usedNames);
-    const item = {
+  const items = taskConfig.models.map((model) => ({
+    model,
+    item: {
       modelId: model.id,
-      fileBase,
+      fileBase: uniqueFileBase(model.id, usedNames),
       status: 'pending'
-    };
+    }
+  }));
 
-    items.push(item);
+  await runWithConcurrency(items, runOptions.maxParallelModels, async ({ model, item }) => {
+    const fileBase = item.fileBase;
     console.log(`Requesting ${model.id}...`);
 
     try {
@@ -109,9 +112,9 @@ async function generateResponses({ taskConfig, globalConfig, runOptions, resultD
       item.error = error.stack ?? error.message;
       await writeText(path.join(resultDir, 'errors', `${fileBase}.txt`), item.error);
     }
-  }
+  });
 
-  return items;
+  return items.map(({ item }) => item);
 }
 
 async function loadExistingItems({ taskConfig, resultDir }) {

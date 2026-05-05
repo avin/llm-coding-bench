@@ -31,6 +31,7 @@ openrouter:
 defaults:
   temperature: 0
   maxTokens: 4096
+  maxParallelModels: 3
   requestTimeoutMs: 120000
   browserTimeoutMs: 15000
   resultDirName: results
@@ -103,6 +104,8 @@ node src/cli.js run tasks/dollar-sign --skip-render
 
 `--skip-llm` повторно использует уже сохраненные ответы в последней папке результата. Это удобно, если нужно только перерендерить canvas и отчет.
 
+`defaults.maxParallelModels` задает максимальное количество одновременных запросов к моделям OpenRouter.
+
 ## Результаты
 
 Для каждого запуска создается папка:
@@ -120,7 +123,8 @@ tasks/dollar-sign/results/2026-05-05T12-30-00-000Z/
   errors/
     openai_gpt-4.1-mini.txt
   report.md
+  report.html
   report.json
 ```
 
-`raw.txt` содержит исходный ответ модели. `.js` или `.html` содержит извлеченный исполняемый код. `report.md` встраивает скриншоты canvas и показывает статус выполнения каждой модели.
+`raw.txt` содержит исходный ответ модели. `.js` или `.html` содержит извлеченный исполняемый код. `report.md` и `report.html` встраивают скриншоты canvas и показывают статус выполнения каждой модели.
